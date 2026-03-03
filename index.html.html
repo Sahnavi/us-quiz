@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>This or That 💕</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #ffe6f0;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      background: #ff4da6;
+      color: white;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="start">
+  <h2>Enter Your Name 💖</h2>
+  <input type="text" id="username" placeholder="Your Name">
+  <br><br>
+  <button onclick="startGame()">Enter</button>
+</div>
+
+<div id="game" style="display:none;">
+  <h2 id="question"></h2>
+  <button onclick="selectOption(0)" id="opt1"></button>
+  <button onclick="selectOption(1)" id="opt2"></button>
+</div>
+
+<div id="end" style="display:none;">
+  <h2>Thank you for playing 😌💕</h2>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDz8rrZ-IryFLGkhd0iq-q7yIsJM8qdLEg",
+  authDomain: "us-quiz-4e304.firebaseapp.com",
+  projectId: "us-quiz-4e304",
+  storageBucket: "us-quiz-4e304.firebasestorage.app",
+  messagingSenderId: "359468453961",
+  appId: "1:359468453961:web:804a6484008ac271766f98"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const questions = [
+  ["Blue 💙", "Black 🖤"],
+  ["Sleeping 😴", "Eating 🍕"],
+  ["Me 😌", "You 😎"],
+  ["Me 😏", "Sleeping 😴"],
+  ["Me 😘", "Food 🍔"],
+  ["Kissing me 😚", "Kissing Sujith 😒🔥"],
+  ["Me 💕", "Aloo Bhujia 🥔"],
+  ["Call 📞", "Text 💬"],
+  ["Hug 🤗", "Hold Hands 🤝"],
+  ["Me forever 💍", "Me always ♾️"]
+];
+
+let current = 0;
+let answers = [];
+let name = "";
+
+window.startGame = function() {
+  name = document.getElementById("username").value;
+  if(name == "") return alert("Enter your name first!");
+  document.getElementById("start").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  document.getElementById("question").innerText = 
+    questions[current][0] + " OR " + questions[current][1];
+  document.getElementById("opt1").innerText = questions[current][0];
+  document.getElementById("opt2").innerText = questions[current][1];
+}
+
+window.selectOption = async function(choice) {
+  answers.push({
+    question: questions[current],
+    selected: questions[current][choice]
+  });
+  current++;
+  if(current < questions.length) {
+    showQuestion();
+  } else {
+    await addDoc(collection(db, "responses"), {
+      name: name,
+      answers: answers,
+      timestamp: new Date()
+    });
+    document.getElementById("game").style.display = "none";
+    document.getElementById("end").style.display = "block";
+  }
+}
+</script>
+
+</body>
+</html>
